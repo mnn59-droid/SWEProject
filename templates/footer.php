@@ -22,10 +22,10 @@
       <a href="mailto:<?= e(ADMIN_EMAIL) ?>">Contact us</a>
     </nav>
   </div>
-
+  
     <p class="footer-bottom footer-inner">
             © <?= date('Y') ?> <?= e($shopName) ?>. All rights reserved.
-            <a href="/admin/login.php" class="staff-link">Staff login</a>
+            <a href="/login.php" class="staff-link">Staff login</a>
     </p>
 </footer>
 

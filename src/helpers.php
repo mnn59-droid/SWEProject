@@ -9,9 +9,10 @@ function money($amount): string
 {
     return '$' . number_format($amount, 2);
 }
+
 function requireAdmin(): void {
     if(empty($_SESSION['admin_id'])){
-        header('Location: /admin/login.php');
+        header('Location: /login.php');
         exit;
     }
 }
