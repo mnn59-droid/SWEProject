@@ -12,6 +12,6 @@ require_once __DIR__ . '/services/Cart.php';
 require_once __DIR__ . '/services/Pricing.php';
 require_once __DIR__ . '/models/Order.php';
 require_once __DIR__ . '/services/Mailer.php';
-
+require_once __DIR__ . '/models/Customer.php';
 
 ?>
