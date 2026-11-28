@@ -12,7 +12,7 @@ require __DIR__ . '/../templates/header.php';
 <div class="page admin-orders">
   <div class="admin-bar">
     <h1>Hi, <?= e($customer['firstname']) ?></h1>
-    <nav><a href="/">Keep shopping</a></nav>
+    <nav><a href="/">Keep shopping</a> · <a href="/logout.php">Log out</a></nav>
   </div>
 
   <h2>My orders</h2>

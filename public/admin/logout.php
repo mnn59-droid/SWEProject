@@ -1,8 +1,5 @@
-<?php 
-require_once __DIR__ . '/../../src/bootstrap.php';
-unset($_SESSION['admin_id']);
-session_regenerate_id(true);
-header('Location: /login.php');
-exit;
 
+<?php
+header('Location: /logout.php');
+exit;
 ?>

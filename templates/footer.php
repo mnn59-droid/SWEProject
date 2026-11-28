@@ -25,7 +25,6 @@
   
     <p class="footer-bottom footer-inner">
             © <?= date('Y') ?> <?= e($shopName) ?>. All rights reserved.
-            <a href="/login.php" class="staff-link">Staff login</a>
     </p>
 </footer>
 

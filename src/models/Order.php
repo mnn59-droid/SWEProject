@@ -1,6 +1,6 @@
 <?php
 const ORDER_STATUSES = ['pending','shipped','completed','cancelled'];
-function placeOrder(string $firstname, string $lastname, string $email): int
+function placeOrder(string $firstname, string $lastname, string $email, ?int $customerId): int
 {
     $pdo  = db();
     $cart = getCart();
@@ -39,8 +39,8 @@ function placeOrder(string $firstname, string $lastname, string $email): int
         $total = round($subtotal + $tax, 2);    
         // 4. Save the order (yours)
         $insertOrder = $pdo->prepare(
-            'INSERT INTO orders (firstname, lastname, customer_email, subtotal, tax, total)
-             VALUES (:firstname, :lastname, :email, :subtotal, :tax, :total)
+            'INSERT INTO orders (firstname, lastname, customer_email, subtotal, tax, total, customer_id)
+            VALUES (:firstname, :lastname, :email, :subtotal, :tax, :total, :customer_id)
              RETURNING id'
         );
         $insertOrder->execute([
@@ -50,6 +50,7 @@ function placeOrder(string $firstname, string $lastname, string $email): int
             'subtotal'  => round($subtotal, 2),
             'tax'       => $tax,
             'total'     => $total,
+            'customer_id' => $customerId,
         ]);
         $orderId = $insertOrder->fetchColumn();
 

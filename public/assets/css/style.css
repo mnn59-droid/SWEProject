@@ -815,4 +815,10 @@ margin: 0 auto;
     background: var(--gold); color: var(--bg); font: inherit; font-weight: 700; cursor: pointer;
 }
 .admin-form img { border-radius: var(--radius); }
-
+.account-area {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+  .account-link { display: inline-flex; color: inherit; }

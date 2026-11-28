@@ -6,11 +6,16 @@ if (empty($summary['items'])){
     header('Location: /cart.php');
     exit;
 }
+$customer = !empty($_SESSION['customer_id'])
+    ? getCustomerById($_SESSION['customer_id'])
+    : null;                                   
+
 $errors = [];
-$firstname = trim($_POST['firstname'] ?? '');
-$lastname = trim($_POST['lastname'] ?? '');
-$email = trim($_POST['email'] ?? '');
+$firstname = trim($_POST['firstname'] ?? ($customer ? $customer['firstname'] : ''));
+$lastname  = trim($_POST['lastname']  ?? ($customer ? $customer['lastname']  : ''));
+$email     = trim($_POST['email']     ?? ($customer ? $customer['email'] : ''));   
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
+    verifyCsrf();
     if($firstname === ''){
         $errors['firstname'] = 'First name is required';
     } elseif (mb_strlen($firstname) < 2){
@@ -34,7 +39,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     }
     if(empty($errors)){
         try{
-            $orderId = placeOrder($firstname, $lastname, $email);
+            $orderId = placeOrder($firstname, $lastname, $email, $_SESSION['customer_id'] ?? null);
             clearCart();
             $_SESSION['last_order_id'] = $orderId;
             sendOrderEmail($orderId);
@@ -58,6 +63,7 @@ include __DIR__ . '/../templates/header.php';
 
     <div class="checkout-container">
         <form method="post" action="/checkout.php" class="checkout-form">
+            <?= csrfField() ?>
             <h2>Your details</h2>
             <?php if (isset($errors['order'])) { ?>
                 <p class="error"><?php echo e($errors['order']); ?></p>
