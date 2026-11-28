@@ -108,4 +108,26 @@ function updateOrderStatus(int $orderId, string $status): void{
     $stmt = db()->prepare('UPDATE orders SET status = :status WHERE id = :id');
     $stmt->execute(['status' => $status, 'id' => $orderId]);
 }
+
+function getOrdersByCustomer(int $customerId): array
+{
+    $stmt = db()->prepare('SELECT id, total, status, created_at FROM orders
+                           WHERE customer_id = :cid ORDER BY created_at DESC');
+    $stmt->execute(['cid' => $customerId]);
+    return $stmt->fetchAll();
+}
+
+function getItemsByCustomer(int $customerId): array
+{
+    $stmt = db()->prepare('SELECT oi.order_id, oi.product_name, oi.quantity
+                           FROM order_items oi
+                           JOIN orders o ON o.id = oi.order_id
+                           WHERE o.customer_id = :cid');
+    $stmt->execute(['cid' => $customerId]);
+    $grouped = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $grouped[$row['order_id']][] = $row;                 
+    }
+    return $grouped;
+}
 ?>

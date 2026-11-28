@@ -21,4 +21,10 @@ function createCustomer(string $firstname, string $lastname, string $email, stri
     ]);
     return (int) $stmt->fetchColumn();                      
 }
+function getCustomerById(int $id): ?array
+{
+    $stmt = db()->prepare('SELECT id, firstname, lastname, email FROM customers WHERE id = :id');
+    $stmt->execute(['id' => $id]);
+    return $stmt->fetch() ?: null;
+}
 ?>

@@ -16,6 +16,13 @@ function requireAdmin(): void {
         exit;
     }
 }
+
+function requireCustomer(): void {
+    if(empty($_SESSION['customer_id'])){
+        header('Location: /login.php');
+        exit;
+    }
+}
 function roastLabel(int $level): string{
     $labels = [1 => 'Light',2 => 'Light-medium',3 => 'Medium', 4=> 'Medium-dark', 5 =>'Dark'];
     return $labels[$level] ?? '';
