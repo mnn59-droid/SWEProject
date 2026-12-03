@@ -1,6 +1,6 @@
 <?php
 const ORDER_STATUSES = ['pending','shipped','completed','cancelled'];
-function placeOrder(string $firstname, string $lastname, string $email, ?int $customerId): int
+function placeOrder(string $firstname, string $lastname, string $email, array $ship, ?int $customerId = null): int
 {
     $pdo  = db();
     $cart = getCart();
@@ -33,14 +33,14 @@ function placeOrder(string $firstname, string $lastname, string $email, ?int $cu
             $subtotal += $product['price'] * $quantity;
             $lines[] = ['product' => $product, 'quantity' => $quantity];
         }
-
+        
         // 3. Calculate tax and total
         $tax   = round($subtotal * TAX_RATE, 2);
         $total = round($subtotal + $tax, 2);    
         // 4. Save the order (yours)
         $insertOrder = $pdo->prepare(
-            'INSERT INTO orders (firstname, lastname, customer_email, subtotal, tax, total, customer_id)
-            VALUES (:firstname, :lastname, :email, :subtotal, :tax, :total, :customer_id)
+            'INSERT INTO orders (firstname, lastname, customer_email, subtotal, tax, total, customer_id, ship_line1, ship_line2, ship_city, ship_state, ship_zip)
+            VALUES (:firstname, :lastname, :email, :subtotal, :tax, :total, :customer_id, :ship_line1, :ship_line2, :ship_city, :ship_state, :ship_zip)
              RETURNING id'
         );
         $insertOrder->execute([
@@ -51,6 +51,11 @@ function placeOrder(string $firstname, string $lastname, string $email, ?int $cu
             'tax'       => $tax,
             'total'     => $total,
             'customer_id' => $customerId,
+            'ship_line1'  => $ship['line1'],
+            'ship_line2'  => $ship['line2'] ?: null,
+            'ship_city'   => $ship['city'],
+            'ship_state'  => $ship['state'],
+            'ship_zip'    => $ship['zip'],
         ]);
         $orderId = $insertOrder->fetchColumn();
 
