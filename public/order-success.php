@@ -24,10 +24,10 @@ include __DIR__ . '/../templates/header.php';
 
 ?>
 <div class="page">
-    <h1 class="page-title">Thank you, <?php echo e($order['firstname']); ?>!</h1>
+    <h1 class="page-title">Thank you, <?php echo e(ucfirst($order['firstname'])); ?>!</h1>
     <p>Your  order<strong> #<?php echo e($orderId); ?></strong> has been placed successfully.</p>
     <p>Total: <?php echo money($order['total']); ?></p>
-    <p>A confirmation will go to <?php echo e($order['customer_email']); ?>.</p>
+    <p>We've received your order and will contact you at <?php echo e($order['customer_email']); ?> if we need anything.</p>
     <a href="/" class="btn btn-primary">Continue shopping</a>
 </div>
 
