@@ -1,0 +1,10 @@
+ALTER TABLE orders
+ADD COLUMN IF NOT EXISTS ship_line1 VARCHAR(100),
+ADD COLUMN IF NOT EXISTS ship_line2 VARCHAR(100),
+ADD COLUMN IF NOT EXISTS ship_city VARCHAR(100),
+ADD COLUMN IF NOT EXISTS ship_state VARCHAR(2),
+ADD COLUMN IF NOT EXISTS ship_zip VARCHAR(10);
+
+ALTER TABLE orders
+ADD CONSTRAINT orders_ship_zip_check
+CHECK (ship_zip IS NULL or ship_zip ~'^[0-9]{5}(-[0-9]{4})?$');
