@@ -13,7 +13,14 @@ $customer = !empty($_SESSION['customer_id'])
 $errors = [];
 $firstname = trim($_POST['firstname'] ?? ($customer ? $customer['firstname'] : ''));
 $lastname  = trim($_POST['lastname']  ?? ($customer ? $customer['lastname']  : ''));
-$email     = trim($_POST['email']     ?? ($customer ? $customer['email'] : ''));   
+$email     = trim($_POST['email']     ?? ($customer ? $customer['email'] : ''));  
+$ship = [
+    'line1' => trim($_POST['ship_line1'] ??  ''),
+    'line2' => trim($_POST['ship_line2'] ?? ''), 
+    'city'  => trim($_POST['ship_city']  ??  ''),
+    'state' => strtoupper(trim($_POST['ship_state'] ?? '')), 
+    'zip'   => trim($_POST['ship_zip']   ?? ''),
+]; 
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
     verifyCsrf();
     if($firstname === ''){
@@ -37,9 +44,24 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     }elseif(mb_strlen($email) > 100){
         $errors['email'] = 'Email must be less than 100 characters';
     }
+    if(mb_strlen($ship['line1']) < 3 || mb_strlen($ship['line1']) > 100){
+        $errors['ship_line1'] = 'Enter your street address';
+    }
+    if(mb_strlen($ship['line2']) > 100){
+        $errors['ship_line2'] = 'Apartment/suite must be less than 100 characters';
+    }
+    if(mb_strlen($ship['city'])<2 || mb_strlen($ship['city']) > 50){
+        $errors['ship_city'] = 'Enter your city';
+    }
+    if(!array_key_exists($ship['state'], US_STATES)){
+        $errors['ship_state'] = 'choose a valid state';
+    }
+    if(!preg_match('/^\d{5}$/', $ship['zip'])){
+        $errors['ship_zip'] = 'Enter a valid 5-digit zip code';
+    }
     if(empty($errors)){
         try{
-            $orderId = placeOrder($firstname, $lastname, $email, $_SESSION['customer_id'] ?? null);
+            $orderId = placeOrder($firstname, $lastname, $email, $ship, $_SESSION['customer_id'] ?? null);
             clearCart();
             $_SESSION['last_order_id'] = $orderId;
             sendOrderEmail($orderId);
@@ -94,6 +116,43 @@ include __DIR__ . '/../templates/header.php';
                 <?php if (isset($errors['email'])) { ?>
                     <p class="error"><?php echo e($errors['email']); ?></p>
                 <?php } ?>
+            </div>
+            <h2>Shipping address</h2>
+            <div class="form-group">
+                <label for="ship_line1">Street address</label>
+                <input type="text" id="ship_line1" name="ship_line1" autocomplete="address-line1"
+                       value="<?= e($ship['line1']) ?>" required>
+                <?php if (isset($errors['ship_line1'])) { ?><p class="error"><?= e($errors['ship_line1']) ?></p><?php } ?>
+            </div>
+            <div class="form-group">
+                <label for="ship_line2">Apartment, suite (optional)</label>
+                <input type="text" id="ship_line2" name="ship_line2" autocomplete="address-line2"
+                       value="<?= e($ship['line2']) ?>">
+                <?php if (isset($errors['ship_line2'])) { ?><p class="error"><?= e($errors['ship_line2']) ?></p><?php } ?>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ship_city">City</label>
+                    <input type="text" id="ship_city" name="ship_city" autocomplete="address-level2"
+                           value="<?= e($ship['city']) ?>" required>
+                    <?php if (isset($errors['ship_city'])) { ?><p class="error"><?= e($errors['ship_city']) ?></p><?php } ?>
+                </div>
+                <div class="form-group">
+                    <label for="ship_state">State</label>
+                    <select id="ship_state" name="ship_state" autocomplete="address-level1" required>
+                        <option value="">Choose…</option>
+                        <?php foreach (US_STATES as $code => $name) { ?>
+                            <option value="<?= $code ?>" <?= $ship['state'] === $code ? 'selected' : '' ?>><?= e($name) ?></option>
+                        <?php } ?>
+                    </select>
+                    <?php if (isset($errors['ship_state'])) { ?><p class="error"><?= e($errors['ship_state']) ?></p><?php } ?>
+                </div>
+                <div class="form-group">
+                    <label for="ship_zip">ZIP</label>
+                    <input type="text" id="ship_zip" name="ship_zip" autocomplete="postal-code" inputmode="numeric"
+                           value="<?= e($ship['zip']) ?>" required>
+                    <?php if (isset($errors['ship_zip'])) { ?><p class="error"><?= e($errors['ship_zip']) ?></p><?php } ?>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary checkout-btn">Place order</button>
         </form>
