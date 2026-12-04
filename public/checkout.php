@@ -132,7 +132,7 @@ include __DIR__ . '/../templates/header.php';
                        value="<?= e($ship['line2']) ?>">
                 <?php if (isset($errors['ship_line2'])) { ?><p class="error"><?= e($errors['ship_line2']) ?></p><?php } ?>
             </div>
-            <div class="form-row">
+            <div class="form-row form-row-3">
                 <div class="form-group">
                     <label for="ship_city">City</label>
                     <input type="text" id="ship_city" name="ship_city" autocomplete="address-level2"

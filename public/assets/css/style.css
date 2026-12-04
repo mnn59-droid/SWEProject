@@ -586,7 +586,7 @@ margin: 0 auto;
     color: var(--muted);                  /* was #334155 */
 }
 
-.checkout-container input {
+.checkout-container input, .checkout-container select {
     width: 100%;
     padding: 0.65rem;
     background: var(--bg);                /* added: dark box */
@@ -596,7 +596,8 @@ margin: 0 auto;
     font: inherit;
 }
 
-.checkout-container input:focus {
+.checkout-container input:focus,
+.checkout-container select:focus {
     outline: 2px solid var(--gold);       /* was #2563eb */
     border-color: transparent;
 }
@@ -822,3 +823,7 @@ margin: 0 auto;
     font-size: 0.9rem;
   }
   .account-link { display: inline-flex; color: inherit; }
+.form-row-3{ grid-template-columns: 2fr 1fr 1fr;}
+@media (max-width: 600px) {
+    .form-row-3 { grid-template-columns: 1fr; }
+}
