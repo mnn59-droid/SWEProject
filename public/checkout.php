@@ -10,17 +10,19 @@ $customer = !empty($_SESSION['customer_id'])
     ? getCustomerById($_SESSION['customer_id'])
     : null;                                   
 
+    $lastShip = $customer ? getLastShippingAddress($_SESSION['customer_id']) : null;
+
 $errors = [];
 $firstname = trim($_POST['firstname'] ?? ($customer ? $customer['firstname'] : ''));
 $lastname  = trim($_POST['lastname']  ?? ($customer ? $customer['lastname']  : ''));
 $email     = trim($_POST['email']     ?? ($customer ? $customer['email'] : ''));  
 $ship = [
-    'line1' => trim($_POST['ship_line1'] ??  ''),
-    'line2' => trim($_POST['ship_line2'] ?? ''), 
-    'city'  => trim($_POST['ship_city']  ??  ''),
-    'state' => strtoupper(trim($_POST['ship_state'] ?? '')), 
-    'zip'   => trim($_POST['ship_zip']   ?? ''),
-]; 
+    'line1' => trim($_POST['ship_line1'] ?? ($lastShip['line1'] ?? '')),
+    'line2' => trim($_POST['ship_line2'] ?? ($lastShip['line2'] ?? '')),
+    'city'  => trim($_POST['ship_city']  ?? ($lastShip['city']  ?? '')),
+    'state' => strtoupper(trim($_POST['ship_state'] ?? ($lastShip['state'] ?? ''))),
+    'zip'   => trim($_POST['ship_zip']   ?? ($lastShip['zip']   ?? '')),
+];
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
     verifyCsrf();
     if($firstname === ''){

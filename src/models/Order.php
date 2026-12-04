@@ -136,4 +136,14 @@ function getItemsByCustomer(int $customerId): array
     }
     return $grouped;
 }
+function getLastShippingAddress(int $customerId): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT ship_line1 as line1, ship_line2 as line2, ship_city as city, ship_state as state, ship_zip as zip
+         FROM orders WHERE customer_id = :cid AND ship_line1 IS NOT NULL
+         ORDER BY created_at DESC LIMIT 1'
+    );
+    $stmt->execute(['cid' => $customerId]);
+    return $stmt->fetch() ?: null;
+}
 ?>
