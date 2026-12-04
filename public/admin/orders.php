@@ -43,6 +43,8 @@ $itemsByOrder = getItemsByOrder();
                 <td>
                     <?= e($order['firstname']) ?> <?= e($order['lastname']) ?><br>
                     <small><?= e($order['customer_email']) ?></small>
+                    <?php $lines = shippingLines($order); ?>
+                    <br><small><?= $lines ? implode('<br>', array_map('e', $lines)) : '—' ?></small>
                 </td>
                 <td>
                     <?php foreach ($itemsByOrder[$order['id']] ?? [] as $item){ ?>

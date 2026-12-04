@@ -94,7 +94,8 @@ function placeOrder(string $firstname, string $lastname, string $email, array $s
     }
 }
 function getAllOrders(): array{
-    $stmt = db()-> query('SELECT id, firstname, lastname, customer_email, total, status, created_at
+    $stmt = db()-> query('SELECT id, firstname, lastname, customer_email, total, status, created_at,
+    ship_line1, ship_line2, ship_city, ship_state, ship_zip
     FROM orders ORDER BY created_at DESC');
 
     return $stmt->fetchAll();

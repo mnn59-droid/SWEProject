@@ -56,4 +56,15 @@ const US_STATES = [
     'VT'=>'Vermont','VA'=>'Virginia','WA'=>'Washington','WV'=>'West Virginia','WI'=>'Wisconsin',
     'WY'=>'Wyoming',
 ];
+function shippingLines(array $order): array{
+    if(empty($order['ship_line1'])){
+        return [];
+    }
+    $lines = [$order['ship_line1']];
+    if(!empty($order['ship_line2'])){
+        $lines[] = $order['ship_line2'];
+    }
+    $lines[] = $order['ship_city'].', '.$order['ship_state'].' '.$order['ship_zip'];
+    return $lines;
+}
 ?>
