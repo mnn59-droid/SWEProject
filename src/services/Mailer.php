@@ -1,9 +1,10 @@
 <?php 
 function orderEmailParams(int $orderId): ?array{
     $pdo = db();
-
+    
     //the order
-    $stmt = $pdo -> prepare('SELECT firstname, lastname, customer_email, subtotal, tax, total
+    $stmt = $pdo -> prepare('SELECT firstname, lastname, customer_email, subtotal, tax, total,
+    ship_line1, ship_line2, ship_city, ship_state, ship_zip
     FROM orders WHERE id = :id');
     $stmt -> execute(['id' => $orderId]);
     $order = $stmt -> fetch();
@@ -31,6 +32,7 @@ function orderEmailParams(int $orderId): ?array{
         'order_id' => $orderId,
         'customer_name' => $order['firstname'] . ' ' . $order['lastname'],
         'customer_email' => $order['customer_email'],
+        'ship_address' => implode('<br>' , array_map('e', shippingLines($order))) ?: 'Not provided',
         'items' => implode('<br>', $lines),
         'subtotal' => money($order['subtotal']),
         'tax' => money($order['tax']),
@@ -42,7 +44,7 @@ function sendOrderEmail(int $orderId): bool{
     try{
         $params = orderEmailParams($orderId);
         if($params === null){
-            error.log("sendOrderEmail: Order #$orderId not found");
+            error_log("sendOrderEmail: Order #$orderId not found");
             return false;
         }
 
@@ -73,7 +75,7 @@ function sendOrderEmail(int $orderId): bool{
         }
         return true;
     }catch(Throwable $e){
-        error.log('sendOrderEmail error: ' . $e->getMessage());
+        error_log('sendOrderEmail error: ' . $e->getMessage());
         return false;
     }
 }
